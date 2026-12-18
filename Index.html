@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Dinar Klara Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg: #f2f2f2;
+            --card: white;
+            --txt: #000;
+            --verde: #006633;
+            --amarelo: #FFCC00;
+            --vermelho: #CE1126;
+        }
+        body.dark {
+            --bg: #1a1a1a;
+            --card: #2d2d2d;
+            --txt: #fff;
+        }
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            background: var(--bg);
+            font-family: Arial, sans-serif;
+            padding: 10px;
+            color: var(--txt);
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .box {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 760px;
+            box-sizing: border-box;
+            margin: auto;
+        }
+        #app { width: 100%; }
+        .login { overflow-y: auto; box-sizing: border-box; padding: 16px; }
+        .login .box { max-width: 340px; }
+        .top { display: flex; }
+        .top button { flex: 1 1 0; width: auto; min-width: 0; }
+        input, button, select { min-height: 44px; }
+        .linha { overflow-wrap: anywhere; }
+        .botoes-2 button, .orange-btn button, .cliente-btn button { min-height: 46px; }
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+            .box { padding: 12px; border-radius: 8px; }
+            .top { gap: 5px; }
+            .top button { padding: 10px 4px; font-size: 11px; }
+            .header-logo { gap: 7px; }
+            .header-logo .logo-placeholder { width: 44px; height: 44px; flex: 0 0 44px; }
+            .header-logo h2 { font-size: 16px; }
+            .linha { font-size: 14px; }
+            .linha b { width: 82px; }
+        }
+        @media (min-width: 700px) {
+            body { padding: 24px; }
+            .box { padding: 24px; }
+            #formulario, #telaDetalhe, #telaHistorico { max-width: 650px; margin-left: auto; margin-right: auto; }
+            .header-logo h2 { font-size: 22px; }
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            border-bottom: 3px solid var(--verde);
+            padding-bottom: 10px;
+        }
+        .header-logo .logo-placeholder {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            border: 2px solid var(--amarelo);
+            background: var(--verde);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .header-logo h2 {
+            margin: 0;
+            color: var(--verde);
+            font-size: 18px;
+        }
+        .top {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .top button {
+            width: 33%;
+            font-size: 12px;
+            padding: 10px;
+        }
+        input,
+        button,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 16px;
+            background: var(--card);
+            color: var(--txt);
+        }
+        button {
+            background: var(--verde);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .wpp {
+            background: #25D366;
+        }
+        .pdf {
+            background: var(--vermelho);
+        }
+        .voltar {
+            background: #666;
+        }
+        .enviar {
+            background: #0A84FF;
+        }
+        .hist {
+            background: #9C27B0;
+        }
+        .cancelar {
+            background: #D32F2F;
+        }
+        .banco {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+        .banco img {
+            width: 32px;
+            height: 32px;
+        }
+        .login {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        .detalhe {
+            border: 2px solid var(--verde);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: none;
+        }
+        .cliente-btn {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .cliente-btn button {
+            background: var(--amarelo);
+            color: #000;
+            font-size: 13px;
+            padding: 10px;
+            font-weight: bold;
+        }
+        .orange-btn {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        .btn-orange {
+            background: #FF6600;
+        }
+        .btntelecel {
+            background: #E91E63;
+        }
+        .aviso {
+            background: #FFF3CD;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 5px;
+            color: #856404;
+            border-left: 4px solid var(--amarelo);
+        }
+        .item-hist {
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+            background: var(--bg);
+        }
+        .item-hist button {
+            width: 100%;
+            font-size: 12px;
+            padding: 8px;
+            margin-top: 5px;
+        }
+        .recibo {
+            padding: 20px;
+            background: white;
+            color: black;
+            border-radius: 10px;
+        }
+        .recibo-header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 3px solid var(--verde);
+            padding-bottom: 10px;
+        }
+        .recibo-header .logo-placeholder {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            border: 3px solid var(--amarelo);
+            background: var(--verde);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 28px;
+        }
+        .recibo h1 {
+            color: var(--verde);
+            text-align: center;
+            margin: 5px 0;
+            font-size: 20px;
+        }
+        .linha {
+            margin: 12px 0;
+            font-size: 16px;
+        }
+        .linha b {
+            display: inline-block;
+            width: 100px;
+        }
+        .total {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 20px;
+            border-top: 2px solid #000;
+            padding-top: 15px;
+            color: var(--vermelho);
+        }
+        .botoes-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .tempo {
+            color: #D32F2F;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        .contagem {
+            color: #0A84FF;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .no-print {
+            /* apenas para garantir que não esconda nada em tela */
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        label input[type="radio"] {
+            width: auto;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="telaLogin" class="login">
+        <div class="box" style="width: 300px; text-align:center;">
+            <div class="header-logo" style="justify-content:center; border-bottom: none;">
+                <div class="logo-placeholder">DK</div>
+                <h2>DINAR KLARA PRO</h2>
+            </div>
+            <input type="password" id="pin" placeholder="PIN: 1234" maxlength="4">
+            <button onclick="entrar()">ENTRAR</button>
+        </div>
+    </div>
+
+    <!-- APP PRINCIPAL -->
+    <div id="app" style="display:none">
+        <div class="box" id="boxPrincipal">
+            <div class="header-logo no-print">
+                <div class="logo-placeholder">DK</div>
+                <h2>DINAR KLARA PRO</h2>
+            </div>
+            <div class="top no-print">
+                <button onclick="tema()">Tema</button>
+                <button class="hist" onclick="verHistorico()">Histórico</button>
+                <button onclick="sair()">Sair</button>
+            </div>
+
+            <!-- FORMULÁRIO -->
+            <div id="formulario">
+                <h2>NOVO ENVIO</h2>
+                <label><b>Valor XOF:</b></label>
+                <input type="number" id="val" onkeyup="calc()" placeholder="Ex: 50000">
+                <div id="tx" style="margin:8px 0; font-weight:bold;">Taxa 2%: 0 | Total: 0</div>
+
+                <label><input type="radio" name="m" value="o" id="radioO" onclick="troca()"> Orange Money GB</label>
+                <label><input type="radio" name="m" value="b" onclick="troca()"> Banco Bissau</label>
+                <label><input type="radio" name="m" value="ria" onclick="troca()"> RIA</label>
+                <label><input type="radio" name="m" value="pt" onclick="troca()"> Banco Portugal</label>
+                <label><input type="radio" name="m" value="telelet" id="radioT" onclick="troca()"> TELECEL EMPRESA</label>
+
+                <!-- Orange -->
+                <div id="divOrange"><input id="num" placeholder="Número Orange 95" inputmode="tel"></div>
+
+                <!-- Telecel -->
+                <div id="divTelelet" style="display:none">
+                    <label><b>TELECEL EMPRESA - Parceria Oficial</b></label>
+                    <div class="aviso">Clique numa empresa de lado ou digite outra</div>
+                    <div class="cliente-btn">
+                        <button onclick="setCliente('INE')">INE</button>
+                        <button onclick="setCliente('GOVERNO')">GOVERNO</button>
+                        <button onclick="setCliente('ONG')">ONG</button>
+                        <button onclick="setCliente('OUTRA')">OUTRA EMPRESA</button>
+                    </div>
+                    <input id="empresaTel" placeholder="Nome da Empresa" value="INE - Instituto Nacional Estatística">
+                    
+                    <div id="campoTel"><input id="numTel" placeholder="N° TELECEL 96" inputmode="tel"></div>
+                    <div id="campoConta" style="display:none"><input id="numConta" placeholder="N° Conta Bancária Governo"></div>
+                    
+                    <input id="refTel" placeholder="Referência" value="Pagamento Salário Outubro">
+                </div>
+
+                <!-- Banco Bissau -->
+                <div id="divBanco" style="display:none">
+                    <label>Escolha o Banco:</label>
+                    <div id="lista"></div>
+                    <input id="nome" placeholder="Nome Completo">
+                    <input id="conta" placeholder="N° Conta">
+                </div>
+
+                <!-- RIA -->
+                <div id="divRia" style="display:none">
+                    <input id="nomeRia" placeholder="Nome RIA">
+                    <input id="telRia" placeholder="Telefone">
+                </div>
+
+                <!-- Portugal -->
+                <div id="divPortugal" style="display:none">
+                    <select id="bancoPt">
+                        <option>CGD</option>
+                        <option>Millennium</option>
+                        <option>Novo Banco</option>
+                    </select>
+                    <input id="nomePt" placeholder="Nome">
+                    <input id="iban" placeholder="IBAN PT">
+                </div>
+
+                <div class="orange-btn">
+                    <button class="btn-orange" onclick="colorOrange()">95 ORANGE</button>
+                    <button class="btn-telecel" onclick="colorTelecel()">96 TELECEL</button>
+                </div>
+                <button onclick="enviar()">Criar Pedido</button>
+            </div>
+
+            <!-- DETALHE / RECIBO -->
+            <div id="telaDetalhe" class="detalhe">
+                <div class="contagem" id="contador">Fecha em: 30s</div>
+                <div id="areaRecibo" class="recibo">
+                    <div class="recibo-header">
+                        <div class="logo-placeholder">DK</div>
+                        <h1>DINAR KLARA PRO</h1>
+                    </div>
+                    <div class="linha"><b>Data:</b> <span id="dData"></span></div>
+                    <div class="linha"><b>Método:</b> <span id="dMetodo"></span></div>
+                    <div class="linha"><b>Destino:</b> <span id="dDestino"></span></div>
+                    <div class="linha"><b>Valor:</b> <span id="dValor"></span> XOF</div>
+                    <div class="linha"><b>Taxa 2%:</b> <span id="dTaxa"></span> XOF</div>
+                    <div class="total">TOTAL: <span id="dTotal"></span> XOF</div>
+                </div>
+                <div class="no-print">
+                    <div class="botoes-2">
+                        <button class="cancelar" onclick="cancelar()">Cancelar</button>
+                        <button class="enviar" onclick="confirmarEnvio()">Confirmar</button>
+                    </div>
+                    <button class="wpp" onclick="wpp()">Enviar WhatsApp</button>
+                    <button class="pdf" onclick="baixarImagem()">Guardar recibo / PDF</button>
+                </div>
+            </div>
+
+            <!-- HISTÓRICO -->
+            <div id="telaHistorico" style="display:none">
+                <h2>HISTÓRICO DE PEDIDOS</h2>
+                <div id="listaHistorico"></div>
+                <button class="voltar" onclick="fecharHistorico()">Voltar</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let banco = "";
+        let dados = {};
+        const SENHA = "1234";
+        let historico = [];
+        try { historico = JSON.parse(localStorage.getItem('historicoDK') || '[]'); } catch (e) { historico = []; }
+        let timerDetalhe;
+        const TEMPO_CANCELAR = 60; // minutos
+        const TEMPO_DETALHE = 30; // segundos
+
+        // ---------- LOGIN ----------
+        function entrar() {
+            if (document.getElementById('pin').value === SENHA) {
+                document.getElementById('telaLogin').style.display = "none";
+                document.getElementById('app').style.display = "block";
+                carregarTema();
+            } else {
+                alert("PIN: 1234");
+            }
+        }
+
+        function sair() {
+            document.getElementById('telaLogin').style.display = "flex";
+            document.getElementById('app').style.display = "none";
+        }
+
+        // ---------- TEMA ----------
+        function tema() {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('tema', document.body.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        function carregarTema() {
+            if (localStorage.getItem('tema') === 'dark') {
+                document.body.classList.add('dark');
+            }
+        }
+
+        // ---------- CALC ----------
+        function calc() {
+            let v = parseFloat(document.getElementById('val').value) || 0;
+            let taxa = v * 0.02;
+            let total = v * 1.02;
+            document.getElementById('tx').innerText = 'Taxa 2%: ' + taxa.toFixed(2) + ' | Total: ' + total.toFixed(2);
+        }
+
+        // ---------- TROCA DE MÉTODOS ----------
+        function troca() {
+            let t = document.querySelector('input[name="m"]:checked');
+            if (!t) return;
+            t = t.value;
+            document.getElementById('divOrange').style.display = (t === 'o') ? 'block' : 'none';
+            document.getElementById('divBanco').style.display = (t === 'b') ? 'block' : 'none';
+            document.getElementById('divRia').style.display = (t === 'ria') ? 'block' : 'none';
+            document.getElementById('divPortugal').style.display = (t === 'pt') ? 'block' : 'none';
+            document.getElementById('divTelelet').style.display = (t === 'telelet') ? 'block' : 'none';
+        }
+
+        // ---------- BANCOS ----------
+        function sel(n) {
+            banco = n;
+            document.querySelectorAll('.banco').forEach(el => el.style.outline = '');
+            const escolhido = [...document.querySelectorAll('.banco')].find(el => el.textContent.trim() === n);
+            if (escolhido) escolhido.style.outline = '2px solid #006633';
+        }
+
+        function escaparHTML(valor) {
+            return String(valor ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        const bancos = [
+            ["Ecobank", "https://logo.clearbit.com/ecobank.com"],
+            ["Coris Bank", "https://logo.clearbit.com/corisholding.com"],
+            ["BAO", "https://logo.clearbit.com/bao-ci.com"],
+            ["ORABANK", "https://logo.clearbit.com/orabank.com"],
+            ["BIC GB", "https://logo.clearbit.com/bic.cv"],
+            ["BNI", "https://logo.clearbit.com/bni.ci"],
+            ["Atlantico", "https://logo.clearbit.com/bancoatlantico.co.ao"],
+            ["WAB", "https://logo.clearbit.com/westafricanbank.com"],
+            ["Money Gram", "https://logo.clearbit.com/moneygram.com"],
+            ["RIA", "https://logo.clearbit.com/riamoneytransfer.com"]
+        ];
+
+        // Carregar lista de bancos ao iniciar
+        (function carregarBancos() {
+            let html = "";
+            bancos.forEach(b => {
+                html += `<div class="banco" onclick="sel('${b[0]}')"><img src="${b[1]}" onerror="this.style.display='none'"> ${b[0]}</div>`;
+            });
+            document.getElementById('lista').innerHTML = html;
+        })();
+
+        // ---------- TELECEL CLIENTE ----------
+        function setCliente(tipo) {
+            let empInput = document.getElementById('empresaTel');
+            let refInput = document.getElementById('refTel');
+            let campoConta = document.getElementById('campoConta');
+            let campoTel = document.getElementById('campoTel');
+
+            if (tipo === "INE") {
+                empInput.value = "INE - Instituto Nacional Estatística";
+                refInput.value = "Pagamento Salário Outubro";
+                campoConta.style.display = "block";
+                campoTel.style.display = "none";
+            } else if (tipo === "GOVERNO") {
+                empInput.value = "GOVERNO DA GUINÉ-BISSAU";
+                refInput.value = "Fornecimento Estado";
+                campoConta.style.display = "block";
+                campoTel.style.display = "none";
+            } else if (tipo === "ONG") {
+                empInput.value = "ONG - Ação Social";
+                refInput.value = "Projeto Social";
+                campoConta.style.display = "none";
+                campoTel.style.display = "block";
+            } else if (tipo === "OUTRA") {
+                empInput.value = "";
+                refInput.value = "";
+                campoConta.style.display = "none";
+                campoTel.style.display = "block";
+            }
+        }
+
+        function colorOrange() {
+            document.getElementById('radioO').checked = true;
+            troca();
+            document.getElementById('num').focus();
+        }
+
+        function colorTelecel() {
+            document.getElementById('radioT').checked = true;
+            troca();
+            document.getElementById('numTel').focus();
+        }
+
+        // ---------- ENVIAR (CRIAR PEDIDO) ----------
+        function enviar() {
+            let v = parseFloat(document.getElementById('val').value) || 0;
+            if (!Number.isFinite(v) || v <= 0) { alert("Coloca um valor válido maior que zero"); return; }
+
+            let radio = document.querySelector('input[name="m"]:checked');
+            if (!radio) { alert("Seleciona um método"); return; }
+            let t = radio.value;
+            let taxa = v * 0.02;
+            let total = v * 1.02;
+            let destino = "";
+
+            if (t === 'o') {
+                const numero = document.getElementById('num').value.trim();
+                if (!numero) { alert("Indica o número Orange"); return; }
+                destino = numero;
+            } else if (t === 'b') {
+                const nomeBanco = document.getElementById('nome').value.trim();
+                const contaBanco = document.getElementById('conta').value.trim();
+                if (!banco || !nomeBanco || !contaBanco) { alert("Escolhe o banco e preenche o nome e a conta"); return; }
+                destino = banco + " / " + nomeBanco + " / " + contaBanco;
+            } else if (t === 'ria') {
+                const nomeRia = document.getElementById('nomeRia').value.trim();
+                const telRia = document.getElementById('telRia').value.trim();
+                if (!nomeRia || !telRia) { alert("Preenche o nome e o telefone para RIA"); return; }
+                destino = nomeRia + " / " + telRia;
+            } else if (t === 'telelet') {
+                let empresa = document.getElementById('empresaTel').value || "Empresa";
+                let ref = document.getElementById('refTel').value || "Ref";
+                let numDoc = "";
+                if (document.getElementById('campoConta').style.display === "block") {
+                    numDoc = document.getElementById('numConta').value.trim();
+                } else {
+                    numDoc = document.getElementById('numTel').value.trim();
+                }
+                if (!empresa.trim() || !ref.trim() || !numDoc) { alert("Preenche a empresa, referência e número/conta"); return; }
+                destino = empresa.trim() + " / " + numDoc + " / " + ref.trim();
+            } else if (t === 'pt') {
+                const nomePt = document.getElementById('nomePt').value.trim();
+                const iban = document.getElementById('iban').value.trim();
+                if (!nomePt || !iban) { alert("Preenche o nome e o IBAN"); return; }
+                destino = document.getElementById('bancoPt').value + " / " + nomePt + " / " + iban;
+            } else {
+                destino = "Destino genérico";
+            }
+
+            dados = {
+                id: Date.now(),
+                timestamp: new Date(),
+                data: new Date().toLocaleString(),
+                m: t === 'telelet' ? "TELECEL EMPRESA" :
+                    t === 'b' ? banco :
+                    t === 'o' ? "Orange Money" :
+                    t === 'ria' ? "RIA" : "Banco PT",
+                d: destino,
+                v: v,
+                taxa: taxa,
+                total: total
+            };
+
+            document.getElementById('dData').innerText = dados.data;
+            document.getElementById('dMetodo').innerText = dados.m;
+            document.getElementById('dDestino').innerText = dados.d;
+            document.getElementById('dValor').innerText = dados.v.toFixed(2);
+            document.getElementById('dTaxa').innerText = dados.taxa.toFixed(2);
+            document.getElementById('dTotal').innerText = dados.total.toFixed(2);
+
+            document.getElementById('formulario').style.display = 'none';
+            document.getElementById('telaDetalhe').style.display = 'block';
+            window.scrollTo(0, 0);
+            iniciarContador();
+        }
+
+        // ---------- CONTADOR ----------
+        function iniciarContador() {
+            let tempo = TEMPO_DETALHE;
+            document.getElementById('contador').innerText = 'Fecha em: ' + tempo + 's';
+            clearInterval(timerDetalhe);
+            timerDetalhe = setInterval(() => {
+                tempo--;
+                document.getElementById('contador').innerText = 'Fecha em: ' + tempo + 's';
+                if (tempo <= 0) {
+                    clearInterval(timerDetalhe);
+                    avancar();
+                }
+            }, 1000);
+        }
+
+        // ---------- AVANÇAR / VOLTAR ----------
+        function avancar() {
+            clearInterval(timerDetalhe);
+            document.getElementById('telaDetalhe').style.display = "none";
+            document.getElementById('formulario').style.display = "block";
+            document.getElementById('val').value = "";
+            calc();
+            window.scrollTo(0, 0);
+            setTimeout(() => {
+                document.getElementById('val').focus();
+            }, 200);
+        }
+
+        function voltar() {
+            clearInterval(timerDetalhe);
+            document.getElementById('telaDetalhe').style.display = "none";
+            document.getElementById('formulario').style.display = "block";
+            window.scrollTo(0, 0);
+            setTimeout(() => document.getElementById('val').focus(), 200);
+        }
+
+        // ---------- CANCELAR ----------
+        function cancelar() {
+            clearInterval(timerDetalhe);
+            if (confirm("Tens certeza que queres CANCELAR este pedido?")) {
+                alert("Pedido cancelado");
+                avancar();
+            } else {
+                iniciarContador();
+            }
+        }
+
+        // ---------- CONFIRMAR ENVIO ----------
+        function confirmarEnvio() {
+            clearInterval(timerDetalhe);
+            salvarHistorico();
+            alert("Pedido confirmado e salvo!");
+            avancar();
+        }
+
+        // ---------- HISTÓRICO ----------
+        function salvarHistorico() {
+            historico.push(dados);
+            localStorage.setItem('historicoDK', JSON.stringify(historico));
+        }
+
+        function verHistorico() {
+            document.getElementById('formulario').style.display = "none";
+            document.getElementById('telaDetalhe').style.display = "none";
+            document.getElementById('telaHistorico').style.display = "block";
+            carregarHistorico();
+        }
+
+        function fecharHistorico() {
+            document.getElementById('telaHistorico').style.display = "none";
+            document.getElementById('formulario').style.display = "block";
+        }
+
+        function carregarHistorico() {
+            let html = "";
+            if (historico.length === 0) {
+                html = "<p>Nenhum pedido ainda</p>";
+            } else {
+                let copia = [...historico].reverse();
+                copia.forEach((item, idx) => {
+                    let originalIndex = historico.length - 1 - idx;
+                    let tempoPassado = (new Date() - new Date(item.timestamp)) / 1000 / 60;
+                    let podeCancelar = tempoPassado < TEMPO_CANCELAR;
+
+                    html += `<div class="item-hist">`;
+                    html += `<b>${escaparHTML(item.data)}</b><br>`;
+                    html += `<b>${escaparHTML(item.m)}</b> - ${Number(item.v).toFixed(2)} XOF<br>`;
+                    html += `<small>${escaparHTML(item.d)}</small><br>`;
+
+                    if (podeCancelar) {
+                        html +=
+                            `<div class="tempo">Pode cancelar por mais ${Math.floor(TEMPO_CANCELAR - tempoPassado)} min</div>`;
+                        html +=
+                            `<button class="cancelar" onclick="cancelarHistorico(${originalIndex})">Cancelar Pedido</button>`;
+                    } else {
+                        html += `<div class="tempo">Já não pode cancelar - passou 1h</div>`;
+                    }
+                    html += `<button onclick="reenviarWpp(${originalIndex})">Reenviar</button>`;
+                    html += `</div>`;
+                });
+            }
+            document.getElementById('listaHistorico').innerHTML = html;
+        }
+
+        function cancelarHistorico(index) {
+            if (confirm("Cancelar este pedido do histórico?")) {
+                historico.splice(index, 1);
+                localStorage.setItem('historicoDK', JSON.stringify(historico));
+                alert("Pedido cancelado e removido do histórico");
+                carregarHistorico();
+            }
+        }
+
+        function reenviarWpp(index) {
+            let item = historico[index];
+            let msg = '*DINAR KLARA PRO - REENVIO*\n\n' +
+                'Data: ' + item.data + '\n' +
+                'Metodo: ' + item.m + '\n' +
+                'Destino: ' + item.d + '\n' +
+                'Valor: ' + item.v.toFixed(2) + ' XOF\n' +
+                'Taxa: ' + item.taxa.toFixed(2) + ' XOF\n' +
+                'TOTAL: ' + item.total.toFixed(2) + ' XOF';
+            window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+        }
+
+        // ---------- WHATSAPP ----------
+        function wpp() {
+            let msg = '*DINAR KLARA PRO*\n\n' +
+                'Data: ' + dados.data + '\n' +
+                'Método: ' + dados.m + '\n' +
+                'Destino: ' + dados.d + '\n' +
+                'Valor: ' + dados.v.toFixed(2) + ' XOF\n' +
+                'Taxa: ' + dados.taxa.toFixed(2) + ' XOF\n' +
+                'TOTAL: ' + dados.total.toFixed(2) + ' XOF';
+            window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+        }
+
+        // ---------- IMPRIMIR / GUARDAR RECIBO COMO PDF ----------
+        function baixarImagem() {
+            clearInterval(timerDetalhe);
+            let novaJanela = window.open('', '_blank');
+            if (!novaJanela) { alert('Permite a abertura da janela para imprimir o recibo.'); return; }
+            novaJanela.onload = () => novaJanela.print();
+            let conteudo = document.getElementById('areaRecibo').innerHTML;
+            novaJanela.document.write(`
+                <html><head><title>Recibo</title>
+                <style>
+                    body{font-family:Arial;padding:20px;background:white;color:black;}
+                    .recibo-header{text-align:center;margin-bottom:15px;border-bottom:3px solid #006633;padding-bottom:10px;}
+                    .recibo-header .logo-placeholder{width:80px;height:80px;margin-bottom:8px;border-radius:10px;border:3px solid #FFCC00;background:#006633;color:white;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:28px;}
+                    h1{color:#006633;text-align:center;margin:5px 0;font-size:20px;}
+                    .linha{margin:12px 0;font-size:16px;}
+                    .linha b{display:inline-block;width:100px;}
+                    .total{font-size:24px;font-weight:bold;text-align:center;margin-top:20px;border-top:2px solid #000;padding-top:15px;color:#CE1126;}
+                </style>
+                </head><body>
+                ${conteudo}
+                <p style="text-align:center;margin-top:30px;">Use a opção Imprimir para guardar como PDF.</p>
+                </body></html>
+            `);
+            novaJanela.document.close();
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarTema();
+            calc();
+            // Garantir que o campo Telecel apareça como esperado
+            setCliente('INE');
+        });
+    </script>
+
+</body>
+</html>
